@@ -19,6 +19,17 @@ convert_files () {
 			}
 		' | sort | perl -pe 's/0*(\w+) (.*)/$2 0x$1 l/' > "$dstdir/${name/.map/.lst}.txt"
 	done
+	for thefile in $(find "$srcdir" -type f -name 'RomInfo'); do
+		name="$(basename "$thefile")"
+		echo "doing $name ..."
+		tr '\r' '\n' < "$thefile" | perl -ne '
+			if (/^([^\s].*?)[ \t]+\$(\w+)\s*$/) {
+				printf("%08X %s\n", hex($2) & 0x3FFFFF, $1);
+			} else {
+				printf STDERR ("unknown: %s", $_);
+			}
+		' | sort | perl -pe 's/0*(\w+) (.*)/$2 0x$1 l/' > "$dstdir/${name/.txt/}.txt"
+	done
 }
 
 convert_files 2> /tmp/errors.txt
